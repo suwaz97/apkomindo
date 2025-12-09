@@ -165,10 +165,32 @@ const paginatedPodcasts = computed(() => {
 
 // Fungsi untuk mendapatkan URL thumbnail YouTube
 const getThumbnailUrl = (ytId) => {
-  if (!ytId)
-    return "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+  const id = extractYoutubeId(ytId);
 
-  return `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+  if (!id)
+    return "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=500&q=80";
+
+  return `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+};
+
+
+const extractYoutubeId = (url) => {
+  if (!url) return null;
+
+  // youtu.be/<id>
+  const short = url.match(/youtu\.be\/([^\?]+)/);
+  if (short) return short[1];
+
+  // youtube.com/watch?v=<id>
+  const normal = url.match(/v=([^&]+)/);
+  if (normal) return normal[1];
+
+  // youtube.com/embed/<id>
+  const embed = url.match(/embed\/([^\?]+)/);
+  if (embed) return embed[1];
+
+  // fallback (mungkin sudah ID)
+  return url;
 };
 
 // Handle error gambar
@@ -207,10 +229,10 @@ const getCategoryName = (podcast) => {
 
 // Buka video YouTube
 const openYoutube = (ytId) => {
-  if (ytId) {
-    const url = `https://www.youtube.com/watch?v=${ytId}`;
-    window.open(url, "_blank");
-  }
+  const id = extractYoutubeId(ytId);
+  if (!id) return;
+
+  window.open(`https://www.youtube.com/watch?v=${id}`, "_blank");
 };
 
 const handlePageChange = (page) => {

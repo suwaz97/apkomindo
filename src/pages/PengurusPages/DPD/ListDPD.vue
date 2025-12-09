@@ -223,63 +223,61 @@ const itemsPerPage = ref(9);
 
 // Format data dari store untuk komponen
 const members = computed(() => {
-  if (!pengurusStore.list || !pengurusStore.list.data) return [];
-  
-  // Handle struktur response yang berbeda
+  const raw = pengurusStore.list;
+
+  // --- Ambil array mentah dari struktur API ---
   let dataArray = [];
-  
-  if (Array.isArray(pengurusStore.list.data)) {
-    // Response format: { success: true, data: [...] }
-    dataArray = pengurusStore.list.data;
-  } else if (pengurusStore.list.data && Array.isArray(pengurusStore.list.data.data)) {
-    // Response format dengan pagination
-    dataArray = pengurusStore.list.data.data;
-  } else if (Array.isArray(pengurusStore.list)) {
-    // Response langsung array
-    dataArray = pengurusStore.list;
+
+  if (Array.isArray(raw)) {
+    dataArray = raw;
+  } else if (raw && Array.isArray(raw.data)) {
+    dataArray = raw.data;
+  } else if (raw && raw.data && Array.isArray(raw.data.data)) {
+    dataArray = raw.data.data;
+  } else {
+    return [];
   }
-  
-  // Format data untuk komponen CardProfile dengan mapping kategori
+
+  // --- Mapping item ke format Cards ---
   return dataArray.map((item) => {
-    // Tentukan jenis dewan berdasarkan kategori
-    const categoryName = item.category_pengurus?.name?.toLowerCase() || '';
-    let type = '';
-    
-    if (categoryName.includes('dewan pengawas asosiasi')) {
-      type = 'dpa';
-    } else if (categoryName.includes('dewan pengurus pusat')) {
-      type = 'dpp';
-    } else if (categoryName.includes('dewan pengurus daerah')) {
-      type = 'dpd';
-    } else if (categoryName.includes('penasehat')) {
-      type = 'penasehat';
+
+// --- TYPE DEWAN (DPA, DPP, DPD)
+let type = "";
+
+if (item.category_pengurus?.name) {
+  const name = item.category_pengurus.name.toLowerCase();
+
+  if (name.includes("dpa")) {
+    type = "dpa";
+  } else if (name.includes("dpp")) {
+    type = "dpp";
+  } else if (name.includes("dpd")) {
+    type = "dpd";
+  }
+}
+
+    // --- WILAYAH (category_daftar.name → remove 'DPD-') ---
+    let region = "";
+    if (item.category_daftar?.name) {
+      region = item.category_daftar.name.replace("DPD-", "").trim();
     }
 
-    // Format social media links
+    // --- Social media ---
     const social = [];
-    if (item.fb) social.push({ name: 'facebook', url: item.fb });
-    if (item.ig) social.push({ name: 'instagram', url: item.ig });
-    if (item.tiktok) social.push({ name: 'tiktok', url: item.tiktok });
-    if (item.yt) social.push({ name: 'youtube', url: item.yt });
-
-    // Ekstrak region dari address
-    const address = item.address || '';
-    let region = '';
-    if (address.includes(',')) {
-      region = address.split(',').pop().trim();
-    } else {
-      region = address;
-    }
+    if (item.fb) social.push({ name: "facebook", url: item.fb });
+    if (item.ig) social.push({ name: "instagram", url: item.ig });
+    if (item.tiktok) social.push({ name: "tiktok", url: item.tiktok });
+    if (item.yt) social.push({ name: "youtube", url: item.yt });
 
     return {
       id: item.id,
-      name: item.title || 'Nama tidak tersedia',
-      position: item.jabatan || item.category_pengurus?.name || 'Anggota',
-      location: address || 'Lokasi tidak tersedia',
-      image: getImageUrl(item),
-      social: social,
-      type: type,
-      region: region
+      name: item.title || "Nama tidak tersedia",
+      position: item.jabatan || typeRaw || "Anggota",
+      location: region,
+      image: item.image_url,
+      social,
+      type,   // "dpa" | "dpp" | "dpd"
+      region, // "Jawa Tengah" | "Jawa Barat"
     };
   });
 });

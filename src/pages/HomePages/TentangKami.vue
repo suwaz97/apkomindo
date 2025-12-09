@@ -176,24 +176,25 @@ const activeIndex = ref(0);
 const swiperInstance = ref(null);
 const initializationError = ref(null);
 
-// Fungsi untuk mendapatkan URL gambar lengkap
 const getImageUrl = (imagePath) => {
   if (!imagePath) {
-    // Fallback jika tidak ada path gambar
-    return "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80";
+    return "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?auto=format&fit=crop&w=1000&q=80";
   }
 
+  // Jika sudah URL lengkap
   if (imagePath.startsWith("http")) {
     return imagePath;
   }
 
-  const baseUrl = "https://cms-aptiknas.hexagon.co.id";
-  // Pastikan path diawali dengan /storage/
-  const imageFinalPath = imagePath.startsWith("storage/")
-    ? imagePath
-    : `storage/${imagePath}`;
-  return `${baseUrl}/${imageFinalPath.replace(/^\//, "")}`;
+  const base = import.meta.env.VITE_STORAGE_URL; 
+  // Contoh: http://127.0.0.1:8000/storage
+
+  // Bersihkan "storage/" yang double
+  const cleanPath = imagePath.replace(/^storage\//, "");
+
+  return `${base}/${cleanPath}`;
 };
+
 
 const handleImageError = (itemId) => {
   console.error("Gagal memuat gambar untuk item ID:", itemId);

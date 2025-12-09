@@ -120,7 +120,7 @@ import "aos/dist/aos.css";
 const route = useRoute();
 const pengurusStore = usePengurusStore();
 const categoryDpdStore = useCategoryDaftarStore();
-const isDevelopment = ref(import.meta.env.MODE === 'development');
+const isDevelopment = ref(false);
 
 // Helper functions
 const generateSlug = (name) => {
@@ -158,20 +158,19 @@ const currentDpdName = computed(() => {
 
 // Find matching category_daftar based on current DPD
 const findMatchingCategory = (member) => {
-  if (!member.category_daftar || !member.category_daftar.name) return false;
-  
-  const categoryName = member.category_daftar.name.toLowerCase();
-  const currentDpd = currentDpdSlug.value.toLowerCase();
-  
-  // Check if category name contains the DPD name
-  const categorySlug = generateSlug(categoryName);
-  
-  if (isDevelopment.value) {
-    console.log(`🔍 Matching: ${categorySlug} vs ${currentDpd}`);
-  }
-  
-  return categorySlug === currentDpd;
+  if (!member.category_daftar?.name) return false;
+
+  const categorySlug = generateSlug(member.category_daftar.name);
+
+  const current = currentDpdSlug.value;
+
+  // Perbolehkan categorySlug memiliki "dpd-" di depan
+  return (
+    categorySlug === current ||
+    categorySlug.replace("dpd-", "") === current
+  );
 };
+
 
 // Filter data untuk mendapatkan Ketua DPD yang sesuai dengan URL
 const semuaKetuaDPD = computed(() => {
@@ -204,8 +203,10 @@ const semuaKetuaDPD = computed(() => {
 
   const ketuaDPD = dataArray.filter((member) => {
     // Filter 1: Jabatan harus "Ketua"
-    const isKetua = member.jabatan && member.jabatan.toLowerCase() === "ketua";
-    if (!isKetua) {
+const isKetua =
+  member.jabatan &&
+  member.jabatan.toLowerCase().includes("ketua");
+      if (!isKetua) {
       return false;
     }
 
@@ -219,9 +220,13 @@ const semuaKetuaDPD = computed(() => {
     }
 
     // Filter 3: Harus bagian dari Dewan Pengurus Daerah
-    const isDPD = member.category_pengurus && 
-                  member.category_pengurus.name && 
-                  member.category_pengurus.name.toLowerCase().includes("dewan pengurus daerah");
+    const isDPD =
+  member.category_pengurus &&
+  member.category_pengurus.name &&
+  (
+    member.category_pengurus.name.toLowerCase().includes("daerah") ||
+    member.category_pengurus.name.toLowerCase().includes("dpd")
+  );
 
     if (!isDPD) {
       if (isDevelopment.value) {
@@ -266,58 +271,38 @@ const ketuaDPD = computed(() => {
 
 // Format sections mulai dari title2, tanpa social media
 const formattedSections = computed(() => {
-  if (!ketuaDPD.value) {
-    if (isDevelopment.value) {
-      console.log("📭 Tidak ada ketua DPD untuk diformat");
-    }
-    return [];
-  }
+  if (!ketuaDPD.value) return [];
 
   const member = ketuaDPD.value;
-  
-  if (isDevelopment.value) {
-    console.log("🎨 Memformat sections untuk:", member.title);
-  }
-  
   const sections = [];
 
-  // Mulai dari title2 (sesuai permintaan)
+  // --- STEP 2 ---
   if (member.title2 && member.description2) {
     sections.push({
       title: member.title2,
       content: member.description2,
       image_url: member.image2_url || getImageUrl(member.image2),
     });
-    if (isDevelopment.value) {
-      console.log("✅ Menambahkan section title2");
-    }
   }
 
+  // --- STEP 3 ---
   if (member.title3 && member.description3) {
     sections.push({
       title: member.title3,
       content: member.description3,
       image_url: member.image3_url || getImageUrl(member.image3),
     });
-    if (isDevelopment.value) {
-      console.log("✅ Menambahkan section title3");
-    }
   }
 
+  // --- STEP 4 ---
   if (member.title4 && member.description4) {
     sections.push({
       title: member.title4,
       content: member.description4,
       image_url: member.image4_url || getImageUrl(member.image4),
     });
-    if (isDevelopment.value) {
-      console.log("✅ Menambahkan section title4");
-    }
   }
 
-  if (isDevelopment.value) {
-    console.log(`📊 Total sections: ${sections.length}`);
-  }
   return sections;
 });
 

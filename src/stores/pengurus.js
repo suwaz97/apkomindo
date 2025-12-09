@@ -23,12 +23,17 @@ export const usePengurusStore = defineStore("pengurus", {
             this.list = res.data;
           } else if (res.data.data && Array.isArray(res.data.data)) {
             this.list = res.data.data;
-          } else if (res.data.data && res.data.data.data && Array.isArray(res.data.data.data)) {
-            this.list = res.data.data.data;
-          } else {
-            console.warn("❓ Struktur response tidak dikenali:", res.data);
-            this.list = [];
-          }
+} else if (res.data.data && res.data.data.data && Array.isArray(res.data.data.data)) {
+    this.list = res.data.data.data;
+
+    // ⬇️ Tambahkan ini
+    console.log("🔍 DATA ITEM LIST:", JSON.stringify(this.list, null, 2));
+
+} else {
+    console.warn("❓ Struktur response tidak dikenali:", res.data);
+    this.list = [];
+}
+
         } else {
           this.list = [];
         }

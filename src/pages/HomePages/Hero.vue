@@ -194,11 +194,15 @@ const filteredSlides = computed(() => {
     }));
 });
 
-const getImageUrl = (imagePath) => {
-  if (!imagePath) return "/placeholder-image.jpg"; // Fallback
-  const baseUrl = "https://cms-aptiknas.hexagon.co.id/storage/";
-  // API mengembalikan path seperti "sliders/...", jadi kita hanya perlu menggabungkannya
-  return `${baseUrl}${imagePath}`;
+const getImageUrl = (path) => {
+  if (!path) return "/placeholder-image.jpg";
+
+  const base = import.meta.env.VITE_STORAGE_URL; // http://127.0.0.1:8000/storage
+
+  // buang 'storage/' di awal
+  const cleanPath = path.replace(/^storage\//, "");
+
+  return `${base}/${cleanPath}`;
 };
 
 // Navigation functions

@@ -48,7 +48,7 @@
     <div class="mt-10" data-aos="fade-up" data-aos-delay="300">
       <InteractiveHoverButton
         text="Selengkapnya"
-        @click="$router.push('/pengurus/dpa')"
+@click="$router.push('/dpa')"
       />
     </div>
  
@@ -82,38 +82,23 @@ const itemsPerPage = ref(6);
 
 // Format data dari store untuk komponen
 const dpaMembers = computed(() => {
-  if (!pengurusStore.list || !pengurusStore.list.data) return [];
-
-  // Handle struktur response yang berbeda
   let dataArray = [];
 
-  if (Array.isArray(pengurusStore.list.data)) {
-    // Response format: { success: true, data: [...] }
-    dataArray = pengurusStore.list.data;
-  } else if (
-    pengurusStore.list.data &&
-    Array.isArray(pengurusStore.list.data.data)
-  ) {
-    // Response format dengan pagination
-    dataArray = pengurusStore.list.data.data;
-  } else if (Array.isArray(pengurusStore.list)) {
-    // Response langsung array
+  if (Array.isArray(pengurusStore.list)) {
     dataArray = pengurusStore.list;
+  } else if (pengurusStore.list?.data?.data) {
+    dataArray = pengurusStore.list.data.data;
+  } else if (pengurusStore.list?.data) {
+    dataArray = pengurusStore.list.data;
   }
 
-  // Filter hanya data dengan kategori "Dewan Pengawas Asosiasi"
+  // FILTER DPA DARI API → COCOK DENGAN DATA KAMU
   const filteredData = dataArray.filter((item) => {
-    return (
-      item.category_pengurus &&
-      item.category_pengurus.name &&
-      item.category_pengurus.name
-        .toLowerCase()
-        .includes("dewan pengawas asosiasi")
-    );
+    const name = item.category_pengurus?.name?.toLowerCase() || "";
+    return name.includes("dpa");
   });
 
   return filteredData.map((item) => {
-    // Format social media links
     const social = [];
     if (item.fb) social.push({ name: "facebook", url: item.fb });
     if (item.ig) social.push({ name: "instagram", url: item.ig });
@@ -124,9 +109,9 @@ const dpaMembers = computed(() => {
       id: item.id,
       name: item.title || "Nama tidak tersedia",
       role: item.jabatan || item.category_pengurus?.name || "Anggota",
-      location: item.address || "Lokasi tidak tersedia",
-      image: getImageUrl(item),
-      social: social,
+      location: item.category_daftar?.name?.replace("DPD-", "") || "",
+      image: item.image_url,
+      social,
     };
   });
 });

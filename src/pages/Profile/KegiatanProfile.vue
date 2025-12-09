@@ -41,13 +41,13 @@
         data-aos-duration="800"
       >
         <div class="swiper-wrapper">
-          <div
-            v-for="(item, index) in kegiatanData"
-            :key="item.id"
-            class="swiper-slide"
-          >
+<div
+  v-for="(item, index) in kegiatanData"
+  :key="item.id"
+  class="swiper-slide !w-[260px] px-2"
+>
             <div
-              class="relative group cursor-pointer h-96 w-full overflow-hidden rounded-2xl"
+class="relative group cursor-pointer h-[380px] w-full overflow-hidden rounded-2xl"
             >
               <!-- Text Description (Above Image) -->
               <div
@@ -67,12 +67,10 @@
               <div
                 class="absolute inset-0 overflow-hidden rounded-2xl transition-all duration-500 h-full group-hover:h-1/2 group-hover:top-1/2"
               >
-                <img
-                  :src="item.image"
-                  :alt="item.title"
-                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  @error="handleImageError"
-                />
+<img
+  :src="item.image"
+  class="w-full h-[380px] object-cover rounded-2xl"
+/>
                 <div
                   class="absolute inset-0 bg-black opacity-0 group-hover:opacity-30 transition-opacity duration-500"
                 ></div>

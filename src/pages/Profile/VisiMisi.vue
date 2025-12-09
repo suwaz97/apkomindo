@@ -21,68 +21,109 @@ const itemRefs = ref([]);
 const activeLineHeight = ref(0);
 let observer = null;
 
+// --- FIX UTAMA: Ambil desc yang benar (description vs descroption)
+function getDesc(item) {
+  return (item.description || item.descroption || "")
+    .replace(/<[^>]*>/g, "")
+    .trim();
+}
+
 // Filter data yang display_on_home = false dan hanya kategori Visi, Misi, Sejarah
 const filteredAboutus = computed(() => {
-  if (!aboutusStore.list || !aboutusStore.list.data) return [];
+  if (!aboutusStore.list) return [];
 
-  // Handle struktur response yang berbeda
-  let dataArray = [];
+  const dataArray = Array.isArray(aboutusStore.list)
+    ? aboutusStore.list
+    : [];
 
-  if (Array.isArray(aboutusStore.list.data)) {
-    // Response format: { success: true, data: [...] }
-    dataArray = aboutusStore.list.data;
-  } else if (
-    aboutusStore.list.data &&
-    Array.isArray(aboutusStore.list.data.data)
-  ) {
-    // Response format dengan pagination
-    dataArray = aboutusStore.list.data.data;
-  } else if (Array.isArray(aboutusStore.list)) {
-    // Response langsung array
-    dataArray = aboutusStore.list;
-  }
-
-  // Filter yang display_on_home = false dan hanya kategori Visi, Misi, Sejarah
   const allowedCategories = ["visi", "misi", "sejarah"];
 
-  return dataArray
-    .filter(
-      (item) =>
-        item.display_on_home === false &&
-        item.category &&
-        allowedCategories.includes(item.category.name.toLowerCase())
-    )
-    .slice(0, 3); // Maksimal 3 data
+  return dataArray.filter((item) => {
+    const name = item.category?.name?.toLowerCase() || "";
+    return allowedCategories.some((key) => name.includes(key));
+  });
 });
+
+// Fungsi untuk memisahkan VISI dan MISI dari 1 description
+function splitVisiMisi(description) {
+  if (!description) {
+    return {
+      visi: "",
+      misi: ""
+    };
+  }
+
+  // Hilangkan tag HTML
+  const clean = description.replace(/<[^>]*>/g, "").trim();
+
+  // Pisahkan berdasarkan kata "Misi" (huruf besar/kecil bebas)
+  const parts = clean.split(/misi|Misi/i);
+
+  return {
+    visi: parts[0]?.trim() || "",
+    misi: parts[1]?.trim() || ""
+  };
+}
 
 // Format timeline items dari data API
 const timelineItems = computed(() => {
   if (filteredAboutus.value.length === 0) return [];
 
-  return filteredAboutus.value.map((item, index) => {
-    // Tentukan icon berdasarkan kategori
-    let icon = BookIcon; // default icon
-    if (item.category && item.category.name) {
-      const categoryName = item.category.name.toLowerCase();
-      if (categoryName.includes("visi")) icon = TargetIcon;
-      else if (categoryName.includes("misi")) icon = HandshakeIcon;
-      else if (categoryName.includes("sejarah")) icon = BookIcon;
+  let output = [];
+
+  filteredAboutus.value.forEach((item) => {
+    const clean = (item.description || "")
+      .replace(/<[^>]*>/g, "")
+      .trim();
+
+    const category = item.category?.name?.toLowerCase() || "";
+
+    // VISI
+    if (category.includes("visi")) {
+      output.push({
+        type: "visi",
+        id: item.id,
+        title: "Visi APTIKNAS",
+        content: clean,
+image: item.image_url || getImageUrl(item.image),
+        icon: TargetIcon,
+      });
     }
 
-    return {
-      id: item.id,
-      title: item.title,
-      description: item.description
-        ? item.description.replace(/<[^>]*>/g, "").substring(0, 120) + "..."
-        : "",
-      content: item.description || "",
-      icon: icon,
-      image: getImageUrl(item.image),
-      category: item.category ? item.category.name : "Umum",
-      originalIndex: index,
-    };
+    // MISI
+    if (category.includes("misi")) {
+      output.push({
+        type: "misi",
+        id: item.id,
+        title: "Misi APTIKNAS",
+        content: clean,
+image: item.image_url || getImageUrl(item.image),
+        icon: HandshakeIcon,
+      });
+    }
+
+    // SEJARAH
+    if (category.includes("sejarah")) {
+      output.push({
+        type: "sejarah",
+        id: item.id,
+        title: item.title,
+        content: clean,
+image: item.image_url || getImageUrl(item.image),
+        icon: BookIcon,
+      });
+    }
   });
+
+// Sort urutan: visi → misi → sejarah
+output.sort((a, b) => {
+  const order = { visi: 1, misi: 2, sejarah: 3 };
+  return order[a.type] - order[b.type];
 });
+
+return output;
+});
+
 
 const selectedItem = computed(
   () => timelineItems.value[selectedItemIndex.value]
@@ -109,21 +150,30 @@ const getImageUrl = (imagePath) => {
 };
 
 onMounted(async () => {
-  // Fetch data dari store
   await aboutusStore.fetchAll();
+
+  console.log("RAW STORE:", aboutusStore.list);
+  console.log("RAW DATA:", aboutusStore.list?.data);
+
+  // Print seluruh hasil dari API
+  console.log(
+    "🔥 FULL ABOUTUS LIST:",
+    JSON.parse(JSON.stringify(aboutusStore.list))
+  );
+
+  console.log(
+    "FILTERED (visi/misi/sejarah):",
+    JSON.parse(JSON.stringify(filteredAboutus.value))
+  );
+
+  console.log("📸 FULL ABOUTUS STORE:", JSON.stringify(aboutusStore.list, null, 2));
 
   nextTick(() => {
     updateActiveLine();
     setupIntersectionObserver();
   });
-
-  AOS.init({
-    duration: 800,
-    easing: "ease-out-quad",
-    once: false, // Animasi berulang setiap kali scroll
-    offset: 120,
-  });
 });
+
 
 function selectItem(index) {
   selectedItemIndex.value = index;
@@ -174,6 +224,11 @@ onBeforeUnmount(() => {
     observer.disconnect();
   }
 });
+
+if (typeof window !== "undefined") {
+  window.aboutus = aboutusStore;
+  window.filtered = filteredAboutus;
+}
 </script>
 
 <template>
@@ -210,10 +265,6 @@ onBeforeUnmount(() => {
             >
               {{ selectedItem.title }}
             </h2>
-            <p class="text-neutral-600 dark:text-neutral-400 mb-6">
-              {{ selectedItem.description }}
-            </p>
-
             <!-- Responsive image -->
             <img
               :src="selectedItem.image"
@@ -305,10 +356,10 @@ onBeforeUnmount(() => {
             >
               {{ item.title }}
             </h3>
-            <p
-              class="text-sm text-neutral-600 dark:text-neutral-400"
-              v-html="item.content"
-            ></p>
+<p class="text-sm text-neutral-600 dark:text-neutral-400">
+  {{ item.content }}
+</p>
+
           </div>
         </div>
       </div>

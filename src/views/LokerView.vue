@@ -1,7 +1,7 @@
 <template>
   <div class=" text-gray-800">
     <section class=" min-h-screen -mt-10 px-6 py-16">
-      <Hero />
+<Hero />
       <InfoLoker
         v-if="!selectedJob"
         :loker-list="lokerList"

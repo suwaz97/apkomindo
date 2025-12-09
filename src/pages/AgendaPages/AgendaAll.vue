@@ -180,7 +180,7 @@ const handleAgendaClick = (agenda) => {
 </script>
 
 <template>
-  <section class="px-6 py-16 text-gray-800">
+<section class="px-6 pt-10 pb-20 text-gray-800">
     <div class="max-w-3xl mx-auto text-center mb-10">
       <h2 class="text-3xl font-bold mb-2">Agenda APTIKNAS</h2>
       <p class="text-gray-600">
@@ -208,34 +208,29 @@ const handleAgendaClick = (agenda) => {
       </button>
     </div>
 
-    <div
-      v-else-if="displayedAgendas.length > 0"
-      class="grid md:grid-cols-2 gap-6 max-w-7xl mx-auto"
-    >
+<div
+  v-else-if="displayedAgendas.length > 0"
+  class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto px-4 mt-6"
+>
       <div
         v-for="(item, index) in displayedAgendas"
         :key="item.id"
-        class="bg-white p-4 rounded-2xl hover:shadow-lg border border-gray-200 flex flex-col sm:flex-row w-full gap-5 transition-all cursor-pointer"
+class="bg-white p-4 rounded-2xl hover:shadow-lg border border-gray-200 flex sm:flex-row w-full gap-5 items-start min-h-[250px]"
         data-aos="fade-up"
         :data-aos-delay="index * 100"
         @click="handleAgendaClick(item)"
       >
-        <div
-          class="relative h-48 sm:h-auto sm:w-48 flex-shrink-0 overflow-hidden rounded-xl"
-          data-aos="zoom-in"
-          data-aos-delay="150"
-        >
-          <img
-            :src="item.imageUrl"
-            :alt="item.altText"
-            class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-            @error="
-              (e) =>
-                (e.target.src =
-                  'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')
-            "
-          />
-        </div>
+<div
+  class="w-50 h-55 flex-shrink-0 overflow-hidden rounded-xl"
+  data-aos="zoom-in"
+  data-aos-delay="150"
+>
+  <img
+    :src="item.imageUrl"
+    :alt="item.altText"
+    class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+  />
+</div>
 
         <div class="flex flex-col gap-2 flex-grow">
           <span

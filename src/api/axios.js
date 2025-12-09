@@ -1,8 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  // Menggunakan environment variable untuk baseURL, dengan fallback ke URL lokal
-  baseURL: import.meta.env.VITE_API_URL || "https://cms-aptiknas.hexagon.co.id/api/",
+  baseURL: import.meta.env.VITE_APP_URL || "http://127.0.0.1:8000/api",
   headers: {
     "Content-Type": "application/json",
   },

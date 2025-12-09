@@ -66,44 +66,29 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { usePengurusStore } from "@/stores/pengurus";
 import CardProfile from "@/components/Layout/CardProfile.vue";
 
-// Gunakan pengurus store
 const pengurusStore = usePengurusStore();
 
-// Filter data hanya untuk Dewan Pengawas Asosiasi
+// Ambil data DPA (category_pengurus.name mengandung “dpa”)
 const dpaMembers = computed(() => {
-  const storeData = pengurusStore.list;
-  if (!storeData) return [];
+  let data = [];
 
-  // Handle struktur response yang berbeda
-  let dataArray = [];
-  if (Array.isArray(storeData)) {
-    dataArray = storeData;
-  } else if (storeData.data && Array.isArray(storeData.data.data)) {
-    // Format dengan pagination: { data: { data: [...] } }
-    dataArray = storeData.data.data;
-  } else if (storeData.data && Array.isArray(storeData.data)) {
-    // Format: { data: [...] }
-    dataArray = storeData.data;
+  // API kamu hasilnya array di pengurusStore.list
+  if (Array.isArray(pengurusStore.list)) {
+    data = pengurusStore.list;
+  } else if (pengurusStore.list?.data?.data) {
+    data = pengurusStore.list.data.data;
   }
 
-  // Filter hanya data dengan kategori "Dewan Pengawas Asosiasi"
-  const filteredData = dataArray.filter((item) => {
-    return (
-      item.category_pengurus &&
-      item.category_pengurus.name &&
-      item.category_pengurus.name
-        .toLowerCase()
-        .includes("dewan pengawas asosiasi")
-    );
+  const filtered = data.filter((item) => {
+    const name = item.category_pengurus?.name?.toLowerCase() || "";
+    return name.includes("dpa"); // 🔥 FILTER UTAMA
   });
 
-  // Format data untuk komponen CardProfile
-  return filteredData.map((item) => {
-    // Format social media links
+  return filtered.map((item) => {
     const social = [];
     if (item.fb) social.push({ name: "facebook", url: item.fb });
     if (item.ig) social.push({ name: "instagram", url: item.ig });
@@ -112,42 +97,24 @@ const dpaMembers = computed(() => {
 
     return {
       id: item.id,
-      name: item.title || "Nama tidak tersedia",
+      name: item.title,
       position: item.jabatan || item.category_pengurus?.name || "Anggota",
-      location: item.address || "Lokasi tidak tersedia",
-      image: getImageUrl(item),
-      social: social,
+      location: item.category_daftar?.name?.replace("DPD-", "") || "",
+      image: item.image_url,
+      social,
     };
   });
 });
 
-// Fungsi untuk mendapatkan URL gambar lengkap
-const getImageUrl = (item) => {
-  // Prioritaskan image_url dari API jika tersedia dan valid
-  if (item.image_url && item.image_url.startsWith("http")) {
-    return item.image_url;
-  }
-  // Fallback ke path gambar relatif
-  if (item.image) {
-    const baseUrl =
-      import.meta.env.VITE_STORAGE_URL || "https://cms-aptiknas.hexagon.co.id";
-    // Pastikan path tidak diawali dengan slash ganda
-    return `${baseUrl}/storage/${item.image.replace(/^\//, "")}`;
-  }
-  // Fallback ke placeholder jika tidak ada gambar
-  return "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
-};
-
-// Fungsi untuk memuat data
 const loadPengurusData = () => {
   pengurusStore.fetchAll();
 };
 
 onMounted(() => {
-  // Load data pengurus saat komponen dimount
   loadPengurusData();
 });
 </script>
+
 
 <style scoped>
 /* Custom compact styling */

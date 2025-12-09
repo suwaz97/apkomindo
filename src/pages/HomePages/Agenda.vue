@@ -110,38 +110,25 @@ const displayedAgendas = computed(() => {
 
 // Fungsi untuk mendapatkan URL gambar lengkap
 const getImageUrl = (agenda) => {
-  // Prioritaskan image_url dari API jika tersedia
-  if (agenda.image_url) {
+  // 1. Jika API memberikan URL gambar absolut → langsung pakai
+  if (agenda.image_url && agenda.image_url.startsWith("http")) {
     return agenda.image_url;
   }
-  
-  // Fallback ke image path
-  if (agenda.image) {
-    const baseUrl = import.meta.env.VITE_STORAGE_URL || "https://cms-aptiknas.hexagon.co.id";
-    
-    if (agenda.image.startsWith("http")) {
-      return agenda.image;
-    }
-    
-    // Handle berbagai format path
-    if (agenda.image.startsWith("agenda/")) {
-      return `${baseUrl}/storage/${agenda.image}`;
-    }
-    
-    if (agenda.image.startsWith("storage/agenda/")) {
-      return `${baseUrl}/${agenda.image}`;
-    }
-    
-    if (agenda.image.startsWith("/")) {
-      return `${baseUrl}${agenda.image}`;
-    }
-    
-    // Default: anggap sebagai nama file di folder agenda
-    return `${baseUrl}/storage/${agenda.image}`;
+
+  // 2. Jika gambar kosong → fallback
+  if (!agenda.image) {
+    return "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=400&q=80";
   }
 
-  // Fallback ke placeholder jika tidak ada gambar
-  return "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80";
+  // 3. Jika API tidak memberi image_url, bangun sendiri
+  const base = import.meta.env.VITE_APP_URL.replace(/\/$/, "");
+
+  // hapus storage/ atau agenda/ yang dobel
+  const clean = agenda.image
+    .replace(/^storage\//, "")
+    .replace(/^agenda\//, "");
+
+  return `${base}/agenda/${clean}`;
 };
 
 // Handle error gambar

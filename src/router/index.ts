@@ -132,6 +132,12 @@ const routes = [
     name: "TermsConditions",
     component: TermsConditions,
   },
+
+  {
+  path: "/pengurusa/dpa",
+  name: "PengurusDPA",
+  component: () => import("@/pages/PengurusPages/DPA/listDPA.vue"),
+  }
 ];
 
 const router = createRouter({

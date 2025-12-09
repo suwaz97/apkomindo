@@ -384,15 +384,12 @@
                     : 'h-24 bg-[#f0f0f0] rounded-bl-4xl',
                 ]"
               >
-                <button
-                  class="hidden lg:block relative overflow-hidden bg-gradient-to-r from-green-500 to-emerald-500 text-black px-6 py-2.5 rounded-full font-semibold tracking-wide shadow-md border border-green-400 transition-all duration-500 ease-out hover:scale-105 hover:shadow-green-400/60 group"
-                >
-                  <!-- Shine effect -->
-                  <span
-                    class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-[150%] skew-x-12 group-hover:translate-x-[150%] transition-transform duration-700 ease-in-out"
-                  ></span>
-                  <span class="relative z-10">Daftar Sekarang</span>
-                </button>
+<button
+  @click="$router.push('/daftar')"
+  class="hidden lg:block relative overflow-hidden bg-gradient-to-r from-green-500 to-emerald-500 text-black px-6 py-2.5 rounded-full font-semibold tracking-wide shadow-md border border-green-400 transition-all duration-500 ease-out hover:scale-105 hover:shadow-green-400/60 group"
+>
+  <span class="relative z-10">Daftar Sekarang</span>
+</button>
               </div>
             </div>
             <div

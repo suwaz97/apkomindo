@@ -105,9 +105,11 @@ const swiperInstance = ref(null);
 
 // Ambil data dari store dan batasi maksimal 5
 const contributors = computed(() => {
-  if (!Array.isArray(careerStore.list)) return [];
-  return careerStore.list.slice(0, 5);
+  const raw = careerStore.data;
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 5);
 });
+
 
 const initSwiper = () => {
   if (contributors.value.length > 0 && !swiperInstance.value) {

@@ -86,38 +86,17 @@ const itemsPerPage = ref(8); // Reduced items per page for better compactness
 
 // Filter data hanya untuk Dewan Pengurus Pusat
 const members = computed(() => {
-  if (!pengurusStore.list || !pengurusStore.list.data) return [];
+const dataArray = Array.isArray(pengurusStore.list)
+  ? pengurusStore.list
+  : pengurusStore.list.data?.data || [];
 
-  // Handle struktur response yang berbeda
-  let dataArray = [];
-
-  if (Array.isArray(pengurusStore.list.data)) {
-    // Response format: { success: true, data: [...] }
-    dataArray = pengurusStore.list.data;
-  } else if (
-    pengurusStore.list.data &&
-    Array.isArray(pengurusStore.list.data.data)
-  ) {
-    // Response format dengan pagination
-    dataArray = pengurusStore.list.data.data;
-  } else if (Array.isArray(pengurusStore.list)) {
-    // Response langsung array
-    dataArray = pengurusStore.list;
-  }
-
-  // Filter hanya data dengan kategori "Dewan Pengurus Pusat"
+  // Filter khusus DPP
   const filteredData = dataArray.filter((item) => {
-    // Cek apakah category_pengurus.name mengandung "Dewan Pengurus Pusat"
-    return (
-      item.category_pengurus &&
-      item.category_pengurus.name &&
-      item.category_pengurus.name.toLowerCase().includes("dewan pengurus pusat")
-    );
+    const name = item.category_pengurus?.name?.toLowerCase() || "";
+    return name.includes("dpp");  // <---- INI KUNCI UTAMA
   });
 
-  // Format data untuk komponen CardProfile
   return filteredData.map((item) => {
-    // Format social media links
     const social = [];
     if (item.fb) social.push({ name: "facebook", url: item.fb });
     if (item.ig) social.push({ name: "instagram", url: item.ig });
@@ -128,12 +107,13 @@ const members = computed(() => {
       id: item.id,
       name: item.title || "Nama tidak tersedia",
       position: item.jabatan || item.category_pengurus?.name || "Anggota",
-      location: item.address || "Lokasi tidak tersedia",
+      location: item.category_daftar?.name?.replace("DPD-", "") || "",
       image: getImageUrl(item),
-      social: social,
+      social,
     };
   });
 });
+
 
 // Compute paginated members
 const paginatedMembers = computed(() => {
